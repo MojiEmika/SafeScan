@@ -6,3 +6,15 @@ backend/temp_reports/
 backend/-.json
 backend/.env
 backend/tools/nikto/
+
+# Database dumps (contain user data) - never commit
+*.sql
+!docs/schema.sql
+
+# Scan reports (data about scanned sites)
+backend/src/reports/
+
+# Any env files
+.env
+**/.env
+!**/.env.example

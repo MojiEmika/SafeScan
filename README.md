@@ -1,82 +1,102 @@
-============================================================
-🚀 คู่มือการติดตั้งและรันโปรเจกต์ SafeScan สำหรับเพื่อนร่วมทีม 🚀
-============================================================
+# SafeScan — Website Security Checker 🛡️
 
-ให้ทำตามขั้นตอนด้านล่างนี้เรียงตามลำดับเพื่อรันระบบในเครื่องตัวเองนะ:
+SafeScan is a web application that scans a website for common security problems and turns the results into an easy-to-read **A–F security grade**, mapped to the **OWASP Top 10 (2025)**, with recommendations on what to fix.
 
-------------------------------------------------------------
-🛠️ สเต็ปที่ 1: เตรียมโปรแกรมในเครื่อง (ถ้ามีแล้วข้ามได้เลย)
-------------------------------------------------------------
-1. ติดตั้ง Node.js (แนะนำเวอร์ชัน LTS)
-2. ติดตั้ง Git (สำหรับ Windows ให้โหลด Git for Windows)
-3. ติดตั้ง MySQL Workbench และเปิดบริการ MySQL Server ให้เรียบร้อย
+> Team project — Suranaree University of Technology (SUT)
 
-------------------------------------------------------------
-📥 สเต็ปที่ 2: ดึงโค้ดลงเครื่อง (Clone Project)
-------------------------------------------------------------
-1. สร้างโฟลเดอร์ว่าง ๆ ในเครื่องคอมพิวเตอร์ของนาย
-2. เปิด Command Prompt / Terminal ในโฟลเดอร์นั้น
-3. พิมพ์คำสั่งนี้แล้วกด Enter เพื่อดึงโค้ดลงมา:
-   git clone https://github.com/MojiEmika/SafeScan.git
+## Features
 
-4. พอโหลดเสร็จ ให้พิมพ์คำสั่งเดินเข้าโฟลเดอร์โปรเจกต์:
-   cd SafeScan
+- **Website scan** — enter a domain and SafeScan runs three security tools against it:
+  - **Nmap** — open ports and exposed services
+  - **SSLyze** — SSL/TLS configuration (expired or untrusted certificates, old TLS versions, known vulnerabilities)
+  - **OWASP ZAP** (baseline scan, run in Docker) — web application alerts
+- **A–F grading** — findings are mapped to OWASP Top 10 categories and scored with penalties (e.g. Injection −25, Authentication Failures −20); Broken Access Control is an automatic **F**
+- **Quick public scan** — try a scan from the home page without an account
+- **Dashboard** — overview statistics of your scans
+- **Scan history & result pages** — detailed results per scan
+- **Compare** two scans side by side to see what improved
+- **My Websites** — save the sites you manage
+- **Accounts** — register / login with JWT, change password
 
-------------------------------------------------------------
-📦 สเต็ปที่ 3: ติดตั้ง Library (เนื่องจากไม่ได้เอา node_modules ขึ้นไป)
-------------------------------------------------------------
-เนื่องจากโฟลเดอร์ node_modules มีขนาดใหญ่ เราจึงต้องสั่งติดตั้งใหม่ในเครื่องตัวเอง โดยให้เปิด Terminal แยกทำ 2 ส่วนดังนี้:
+## Tech Stack
 
-▶️ ส่วนที่ 3.1: ฝั่งหลังบ้าน (Backend)
-1. เปิด Terminal เดินเข้าโฟลเดอร์ backend (ปรับชื่อตามโฟลเดอร์จริง)
-   cd backend
-2. พิมพ์คำสั่งติดตั้ง:
-   npm install
+| Area | Technology |
+| --- | --- |
+| Frontend | React 19, Vite, Tailwind CSS 4, React Router 7, Zustand, Axios, Lucide icons |
+| Backend | Node.js, Express 5 (REST API) |
+| Database | MySQL (`mysql2`, connection pool) |
+| Auth | JWT, bcrypt |
+| Security tools | Nmap, SSLyze, OWASP ZAP (Docker) |
 
-▶️ ส่วนที่ 3.2: ฝั่งหน้าบ้าน (Frontend)
-1. เปิด Terminal อีกหน้าต่าง เดินเข้าโฟลเดอร์ frontend
-   cd frontend
-2. พิมพ์คำสั่งติดตั้ง:
-   npm install
+## How it works
 
-------------------------------------------------------------
-🗄️ สเต็ปที่ 4: ตั้งค่าฐานข้อมูล (MySQL Workbench)
-------------------------------------------------------------
-1. เปิดโปรแกรม MySQL Workbench ในเครื่องของนาย
-2. มองหาแถบ Navigator ด้านซ้าย ในหมวด Management ให้คลิกเลือก "Data Import/Restore"
-3. ในหัวข้อ Import Options ให้ติ๊กเลือก "Import from Self-Contained File" 
-4. กดปุ่ม `...` เพื่อไปเลือกไฟล์ฐานข้อมูล `.sql` (ไฟล์ที่ Beam ส่งให้ในแชทกลุ่ม)
-5. ตรงช่อง "Default Target Schema" ให้กดปุ่ม "New..." เพื่อสร้าง Database ใหม่ในเครื่อง *โดยตั้งชื่อให้ตรงกับฐานข้อมูลที่เขียนไว้ในไฟล์คอนฟิกหลังบ้าน*
-6. คลิกที่แท็บ "Import Progress" (อยู่ด้านบนข้างๆ แท็บ Object Selection) แล้วกดปุ่ม "Start Import" ที่มุมขวาล่างสุด
+```
+React (Vite)  ──HTTP/JSON──▶  Express API  ──▶  MySQL
+                                  │
+                                  ├─ nmap      (ports / services)
+                                  ├─ sslyze    (SSL/TLS)
+                                  └─ docker → OWASP ZAP baseline
+                                  ▼
+                     OWASP Top 10 mapping → score → A–F grade
+```
 
-⚠️ สำคัญมากก่อนรัน: 
-ไฟล์ `.env` ไม่ได้อยู่ใน repo (ตัดออกเพราะมีรหัสผ่านจริงอยู่ข้างใน) ให้นายสร้างไฟล์ใหม่เองที่ `backend/.env` แล้วใส่ค่าตามนี้ (แก้ค่าตามเครื่องตัวเอง):
+Security notes in the code: the target domain is validated before it is passed to any command, and tools are started with `execFile` (no shell) with timeouts to prevent command injection and hanging scans.
 
-   PORT=5000
-   DB_HOST=localhost
-   DB_USER=root
-   DB_PASSWORD=รหัสผ่าน_MySQL_ของตัวเอง
-   DB_NAME=safescan
-   JWT_SECRET=ตั้งอะไรก็ได้_เป็นข้อความยาวๆ_สุ่มๆ
+## My Role
 
-------------------------------------------------------------
-🚀 สเต็ปที่ 5: วิธีสั่งรันโปรเจกต์ (Start Project)
-------------------------------------------------------------
-เวลาจะเปิดใช้งานหรือพรีเซนต์งาน ให้เปิด Terminal รันขนานกัน 2 ตัวแบบนี้:
+<!-- ตรวจ/แก้ให้ตรงกับงานที่ทำจริงก่อน push -->
 
-1. เปิด Terminal ตัวที่ 1 (โฟลเดอร์ backend):
-   npm run dev
-   (หรือ npm start ตามที่เซ็ตไว้ เพื่อรัน Server API หลังบ้าน)
+I worked on the **software development** side of the team, while a teammate focused on the security side (scan criteria and OWASP mapping):
 
-2. เปิด Terminal ตัวที่ 2 (โฟลเดอร์ frontend):
-   npm run dev
-   (เพื่อรันหน้าเว็บหน้าบ้าน จากนั้นเปิดเว็บบราวเซอร์รันตามลิงก์ที่ระบบแจ้งได้เลย!)
+- _TODO: e.g. built the React pages (dashboard, scan, history, compare, …)_
+- _TODO: e.g. built the Express API, MySQL integration and JWT login_
+- _TODO: e.g. connected the frontend to the API with Axios and Zustand_
 
-------------------------------------------------------------
-✍️ สเต็ปที่ 6: วิธีส่งงานคืนขึ้น GitHub เมื่อเขียนโค้ดเสร็จ
-------------------------------------------------------------
-เมื่อนายพิมพ์แก้ไขโค้ดพาร์ทของตัวเองเสร็จแล้ว และต้องการอัปเดตไฟล์กลับขึ้นคลาวด์ ให้พิมพ์ 3 คำสั่งนี้ในโฟลเดอร์หลักของโปรเจกต์:
-1. git add .
-2. git commit -m "feat: อัปเดตโค้ดหน้าจอพาร์ทของฉัน"
-3. git push origin main
-============================================================
+## Project Structure
+
+```
+.
+├── backend/                 # Express API
+│   └── src/
+│       ├── App.js           # Server entry
+│       ├── config/db.js     # MySQL connection pool
+│       ├── controllers/     # authController, scanController (scan + grading logic)
+│       └── routes/          # /api/auth, /api/scan
+└── SafeScan/                # React + Vite frontend
+    └── src/
+        ├── pages/           # home, auth, dashboard pages
+        ├── components/      # layout & shared components
+        └── store/           # Zustand stores (auth, scan)
+```
+
+## Getting Started
+
+### Prerequisites
+
+- Node.js (LTS) and MySQL
+- [Nmap](https://nmap.org), Python with `pip install sslyze`, and [Docker](https://www.docker.com) (for OWASP ZAP: `docker pull zaproxy/zap-stable`)
+
+### 1. Backend
+
+```bash
+cd backend
+npm install
+cp .env.example .env      # then fill in your MySQL and JWT values
+npm run dev               # http://localhost:5000
+```
+
+### 2. Database
+
+Create a MySQL database with the name you set in `DB_NAME` and import the schema.
+
+### 3. Frontend
+
+```bash
+cd SafeScan
+npm install
+npm run dev               # open the URL Vite prints
+```
+
+## Disclaimer
+
+Only scan websites you own or have permission to test.
